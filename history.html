@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>History - Reliability Sentinel</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar navbar-app">
+            <div class="navbar-brand">
+                <img src="logo.svg.png" alt="Reliability Sentinel" class="logo-image">
+                <span class="brand-name">Reliability Sentinel</span>
+            </div>
+            <div class="navbar-links">
+                <a href="home.html" class="btn btn-secondary">Back</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-menu">
+                    <a href="home.html" class="menu-item menu-analysis">
+                        <span class="menu-icon"></span>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="results.html" class="menu-item menu-results">
+                        <span class="menu-icon"></span>
+                        <span>Results</span>
+                    </a>
+                    <a href="history.html" class="menu-item menu-history active">
+                        <span class="menu-icon"></span>
+                        <span>History</span>
+                    </a>
+                    <a href="settings.html" class="menu-item menu-settings">
+                        <span class="menu-icon"></span>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <header class="page-header">
+                    <h1>Analysis History</h1>
+                    <p class="page-subtitle">Previously run analyses are stored locally in your browser</p>
+                </header>
+
+                <section class="history-section section-card">
+                    <div id="historyList">Loading history...</div>
+                    <div class="history-actions" style="margin-top:1rem;">
+                        <button id="clearHistoryBtn" class="btn btn-secondary">Clear History</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/history.js"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Reliability Sentinel</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Navigation -->
+        <nav class="navbar navbar-minimal">
+            <div class="navbar-brand">
+                <img src="logo.svg.png" alt="Reliability Sentinel" class="logo-image">
+                <span class="brand-name">Reliability Sentinel</span>
+            </div>
+            <a href="index.html" class="btn btn-secondary">Back</a>
+        </nav>
+
+        <!-- Login Form -->
+        <section class="auth-wrapper">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Login to Dashboard</h1>
+                    <p class="auth-subtitle">Access your AI safety analysis tools</p>
+                </div>
+                
+                <form id="loginForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="email">
+                            <span class="label-icon">✉️</span>
+                            Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email" 
+                            placeholder="you@example.com" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <span class="label-icon">🔐</span>
+                            Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="••••••••" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="remember" name="remember">
+                        <label for="remember">Remember me for 30 days</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>→</span> Sign In
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#signup">Create one</a></p>
+                    <p><a href="#forgot">Forgot your password?</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer footer-auth">
+            <p>&copy; 2026 Reliability Sentinel. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script src="js/login.js"></script>
+</body>
+</html>

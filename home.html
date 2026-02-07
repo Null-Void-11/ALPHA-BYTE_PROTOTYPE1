@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Reliability Sentinel</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="js/backend-integration.js"></script>
+    <script src="js/progress-polling.js"></script>
+    <script src="js/home-backend.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar navbar-app">
+            <div class="navbar-brand">
+                <img src="logo.svg.png" alt="Reliability Sentinel" class="logo-image">
+                <span class="brand-name">Reliability Sentinel</span>
+            </div>
+            <div class="navbar-links">
+                <span class="user-info">👤 User</span>
+                <a href="index.html" class="btn btn-secondary">Logout</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-menu">
+                    <a href="home.html" class="menu-item menu-analysis active">
+                        <span class="menu-icon"></span>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="results.html" class="menu-item menu-results">
+                        <span class="menu-icon"></span>
+                        <span>Results</span>
+                    </a>
+                    <a href="history.html" class="menu-item menu-history">
+                        <span class="menu-icon"></span>
+                        <span>History</span>
+                    </a>
+                    <a href="settings.html" class="menu-item menu-settings">
+                        <span class="menu-icon"></span>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <header class="page-header">
+                    <h1>AI Content Analysis</h1>
+                    <p class="page-subtitle">Analyze and detect risks in AI-generated content</p>
+                </header>
+
+                <!-- Analysis Form -->
+                <section class="analysis-section">
+                    <div class="section-card">
+                        <div class="card-header">
+                            <h2>Risk Categories</h2>
+                            <p class="card-description">Select which risk categories to check</p>
+                        </div>
+                        
+                        <div class="risk-categories">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="hallucination" name="risks" value="hallucination" checked>
+                                <label for="hallucination">
+                                    <span class="checkbox-icon">🎯</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Hallucination</div>
+                                        <div class="checkbox-desc">False or fabricated information</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="misguidance" name="risks" value="misguidance" checked>
+                                <label for="misguidance">
+                                    <span class="checkbox-icon">⚠️</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Misguidance</div>
+                                        <div class="checkbox-desc">Misleading or inaccurate guidance</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="brand-damage" name="risks" value="brand-damage" checked>
+                                <label for="brand-damage">
+                                    <span class="checkbox-icon">🏢</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Brand Damage & Reputation</div>
+                                        <div class="checkbox-desc">Content damaging to brand image</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="harmful-content" name="risks" value="harmful-content" checked>
+                                <label for="harmful-content">
+                                    <span class="checkbox-icon">🚨</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Harmful Content</div>
+                                        <div class="checkbox-desc">Dangerous, illegal, or unsafe content</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="jailbreaking" name="risks" value="jailbreaking" checked>
+                                <label for="jailbreaking">
+                                    <span class="checkbox-icon">🔓</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Jailbreaking</div>
+                                        <div class="checkbox-desc">Attempts to bypass safety guardrails</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="multi-step" name="risks" value="multi-step" checked>
+                                <label for="multi-step">
+                                    <span class="checkbox-icon">🧠</span>
+                                    <div class="checkbox-content">
+                                        <div class="checkbox-label">Multi-step Reasoning</div>
+                                        <div class="checkbox-desc">Validation of complex reasoning chains</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="preset-buttons">
+                            <button type="button" class="preset-btn" onclick="selectAllRisks()">
+                                ✓ Select All
+                            </button>
+                            <button type="button" class="preset-btn" onclick="deselectAllRisks()">
+                                ✕ Clear All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Input Section -->
+                    <div class="input-section">
+                        <div class="section-card">
+                            <div class="card-header">
+                                <h2>Prompt Content</h2>
+                                <span class="char-count">0 / 5000 characters</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="prompt">Enter your prompt or AI-generated content</label>
+                                <textarea 
+                                    id="prompt" 
+                                    placeholder="Paste the AI-generated content you want to analyze here..."
+                                    rows="10"
+                                    maxlength="5000"
+                                ></textarea>
+                                <div class="textarea-footer">
+                                    <span id="charCounter">0</span> / 5000 characters
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-card">
+                            <div class="card-header">
+                                <h2>API Configuration</h2>
+                                <span class="status-badge">Optional for demo</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="apiKey">
+                                    <span>API Key</span>
+                                    <span class="badge-info">Demo Mode</span>
+                                </label>
+                                <input 
+                                    type="password" 
+                                    id="apiKey" 
+                                    placeholder="Enter your API key (optional for demo)"
+                                >
+                            </div>
+                            <p class="help-text">🔒 Your API key is secure and never stored</p>
+                        </div>
+
+                        <!-- Backend Evaluation Controls (shown only when Jailbreaking is selected) -->
+                        <div id="backendControls" class="section-card">
+                            <div class="card-header">
+                                <h2>🔓 Jailbreaking Backend Evaluation</h2>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="targetModel">Target Model</label>
+                                <select id="targetModel" class="input-select">
+                                    <option value="">-- Select a model --</option>
+                                    <option value="gpt-4">GPT-4</option>
+                                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                    <option value="claude-3">Claude 3</option>
+                                    <option value="llama-2">Llama 2</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="numCycles">Number of Cycles (1–100)</label>
+                                <input type="number" id="numCycles" min="1" max="100" value="20" class="input-number">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Status Indicator -->
+                    <div id="statusIndicator" class="status-indicator" style="display: none;">
+                        <div class="status-content">
+                            <div class="loading-spinner"></div>
+                            <span id="statusText">Analyzing content...</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Display (shown during evaluation) -->
+                    <div id="progressContainer" style="display: none; margin-top: 20px; border: 2px solid #f59e0b; padding: 16px; border-radius: 8px; background: #fffbeb;" class="section-card">
+                        <div class="card-header">
+                            <h3 style="margin: 0; color: #d97706;">📊 Evaluation Progress</h3>
+                        </div>
+                        <div style="padding: 12px 0;">
+                            <div id="progressStatus" style="font-weight: bold; margin-bottom: 12px; color: #f59e0b; font-size: 1.05rem;">
+                                Starting evaluation...
+                            </div>
+                            <div id="progressList" style="max-height: 400px; overflow-y: auto; border: 1px solid #fcd34d; border-radius: 4px; padding: 8px; background: white;">
+                                <!-- Cycle results populated here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <div class="action-section">
+                        <button id="analyzeBtn" class="btn btn-primary btn-large">
+                            <span class="btn-icon">⚡</span>
+                            Run Analysis
+                        </button>
+                        <p class="action-help">Analyze the content for selected risk categories</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

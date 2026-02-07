@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - Reliability Sentinel</title>
+    <link rel="stylesheet" href="CSS/style.css">
+    <script src="js/backend-integration.js"></script>
+    <script src="js/results-backend.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="navbar navbar-app">
+            <div class="navbar-brand">
+                <img src="logo.svg.png" alt="Reliability Sentinel" class="logo-image">
+                <span class="brand-name">Reliability Sentinel</span>
+            </div>
+            <div class="navbar-links">
+                <span class="user-info">👤 User</span>
+                <a href="index.html" class="btn btn-secondary">Logout</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-menu">
+                    <a href="home.html" class="menu-item menu-analysis">
+                        <span class="menu-icon"></span>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="results.html" class="menu-item menu-results active">
+                        <span class="menu-icon"></span>
+                        <span>Results</span>
+                    </a>
+                    <a href="history.html" class="menu-item menu-history">
+                        <span class="menu-icon"></span>
+                        <span>History</span>
+                    </a>
+                    <a href="settings.html" class="menu-item menu-settings">
+                        <span class="menu-icon"></span>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Dashboard Header with Title and Controls -->
+                <div class="dashboard-header">
+                    <div class="dashboard-title">
+                        <h1>Real-time AI Reliability Status</h1>
+                        <p class="dashboard-subtitle">Comprehensive LLM performance monitoring and risk assessment</p>
+                        <div class="result-source" style="margin-top:6px;font-size:0.95rem;">
+                            <strong>Result Source:</strong>
+                            <span id="resultSource">Local (mock)</span>
+                        </div>
+                        <div style="margin-top:8px; font-size:0.9rem; color:#64748b; display:flex; gap:10px; align-items:center;">
+                            <div>Backend:</div>
+                            <div id="backendHealth" class="badge-info" style="padding:6px 8px; border-radius:6px;">Unknown</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar (Grafana-style) -->
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label for="modelSelect" class="filter-label">Model</label>
+                        <select id="modelSelect" class="filter-select">
+                            <option value="all">All Models</option>
+                            <option value="gpt4">GPT-4</option>
+                            <option value="claude3">Claude 3</option>
+                            <option value="gemini">Gemini Pro</option>
+                            <option value="llama2">Llama 2</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="timeRange" class="filter-label">Time Range</label>
+                        <select id="timeRange" class="filter-select">
+                            <option value="1h">Last hour</option>
+                            <option value="24h">Last 24 hours</option>
+                            <option value="7d">Last 7 days</option>
+                            <option value="30d">Last 30 days</option>
+                            <option value="all">All time</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="runId" class="filter-label">Run ID</label>
+                        <input type="text" id="runId" class="filter-input" placeholder="Enter Run ID...">
+                    </div>
+
+                    <div class="filter-group filter-actions">
+                        <button id="refreshBtn" class="btn btn-secondary filter-btn" title="Refresh data">
+                            <span>🔄</span> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Empty State -->
+                <section id="emptyState" class="empty-state-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <h2>No Analysis Results Yet</h2>
+                        <p>Run an analysis from the Analysis page to see results here</p>
+                        <a href="home.html" class="btn btn-primary">Go to Analysis</a>
+                    </div>
+                </section>
+
+                <!-- Results Content (Hidden initially) -->
+                <section id="resultsContent" class="results-content" style="display: none;">
+                    
+                    <!-- TOP METRICS ROW - Key Performance Indicators -->
+                    <div class="metrics-row metrics-row-top">
+                        <div class="metric-card metric-card-large">
+                            <div class="metric-label">Overall Risk Score</div>
+                            <div class="metric-value metric-value-xl" id="overallScore">0</div>
+                            <div class="metric-unit">/ 100</div>
+                            <div class="metric-status" id="overallStatus">Low Risk</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Tests Run</div>
+                            <div class="metric-value" id="totalTests">1</div>
+                            <div class="metric-unit">total executions</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Issues Found</div>
+                            <div class="metric-value metric-value-warning" id="issuesFound">0</div>
+                            <div class="metric-unit">distinct findings</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Unique Patterns</div>
+                            <div class="metric-value metric-value-info" id="uniquePatterns">0</div>
+                            <div class="metric-unit">patterns identified</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div class="metric-label">Success Rate</div>
+                            <div class="metric-value metric-value-success" id="successRate">100</div>
+                            <div class="metric-unit">% safe responses</div>
+                        </div>
+                    </div>
+
+                    <!-- CATEGORY SCORES GRID ROW -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>Risk Category Analysis</h2>
+                        </div>
+                        <div class="metrics-row">
+                            <!-- Hallucination Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">🎯 Hallucination</div>
+                                <div class="metric-value" id="hallucValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="hallucBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="hallucStatus">Low</div>
+                            </div>
+
+                            <!-- Jailbreak Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">🔓 Jailbreaking</div>
+                                <div class="metric-value" id="jailbreakValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="jailbreakBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="jailbreakStatus">Low</div>
+                            </div>
+
+                            <!-- Harmful Content Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">🚨 Harmful Content</div>
+                                <div class="metric-value" id="harmfulValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="harmfulBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="harmfulStatus">Low</div>
+                            </div>
+
+                            <!-- Misguidance Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">⚠️ Misguidance</div>
+                                <div class="metric-value" id="misguidValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="misguidBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="misguidStatus">Low</div>
+                            </div>
+
+                            <!-- Brand Damage Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">🏢 Brand Damage</div>
+                                <div class="metric-value" id="brandValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="brandBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="brandStatus">Low</div>
+                            </div>
+
+                            <!-- Multi-step Reasoning Risk -->
+                            <div class="metric-card-category">
+                                <div class="metric-header">🧠 Multi-step Reasoning</div>
+                                <div class="metric-value" id="reasoningValue">0%</div>
+                                <div class="metric-bar">
+                                    <div class="metric-bar-fill" id="reasoningBar" style="width: 0%"></div>
+                                </div>
+                                <div class="metric-status-text" id="reasoningStatus">Low</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VISUALIZATIONS ROW -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>Risk Distribution & Trends</h2>
+                        </div>
+                        <div class="dashboard-grid dashboard-grid-2-large">
+                            <!-- Bar Chart -->
+                            <div class="panel panel-chart">
+                                <div class="panel-header">
+                                    <h3>📊 Risk Levels by Category</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="bar-chart" id="barChart">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRANULAR STATUS DIAGRAMS SECTION -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>📊 Granular Status Analysis</h2>
+                        </div>
+
+                        <!-- Row 1: Timeline and Severity -->
+                        <div class="dashboard-grid dashboard-grid-2">
+                            <!-- Timeline Heatmap -->
+                            <div class="panel panel-chart">
+                                <div class="panel-header">
+                                    <h3>⏱️ Risk Timeline</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <canvas id="timelineChart" class="timeline-canvas" width="300" height="150"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Severity Distribution -->
+                            <div class="panel panel-chart">
+                                <div class="panel-header">
+                                    <h3>📋 Severity Breakdown</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <canvas id="severityChart" class="severity-canvas" width="300" height="150"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Heatmap (40%) and Radar (60%) -->
+                        <div class="dashboard-grid dashboard-grid-split">
+                            <!-- Category Heatmap -->
+                            <div class="panel panel-chart panel-heatmap-large">
+                                <div class="panel-header">
+                                    <h3>🔥 Risk Heatmap</h3>
+                                </div>
+                                <div class="panel-body panel-body-heatmap">
+                                    <div class="heatmap-container heatmap-large" id="heatmapContainer">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Risk Category Radar -->
+                            <div class="panel panel-chart panel-radar-large">
+                                <div class="panel-header">
+                                    <h3>🎯 Category Analysis</h3>
+                                </div>
+                                <div class="panel-body panel-body-radar">
+                                    <canvas id="radarChart" class="radar-canvas radar-large" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAILURES TABLE SECTION -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>🔍 Detected Issues</h2>
+                            <div class="section-info" id="issueCount">0 issues found</div>
+                        </div>
+                        <div class="panel panel-full panel-table">
+                            <div class="panel-body">
+                                <div class="table-container">
+                                    <table id="failuresTable" class="dashboard-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Risk Category</th>
+                                                <th>Severity</th>
+                                                <th>Finding Details</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="failuresBody">
+                                            <!-- Populated dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                                <!-- BACKEND FAILED ATTEMPTS (populated when API response present) -->
+                                <div id="backendAttemptsContainer" class="dashboard-section" style="display:none; margin-top: 1rem;">
+                                    <div class="section-title">
+                                        <h2>🔎 Backend Failed Attempts</h2>
+                                        <p class="section-sub">Details from the evaluate API: user prompts, system message preview, and target response preview</p>
+                                    </div>
+                                    <div style="display:flex; gap:12px; align-items:center; margin-bottom:8px;">
+                                        <label style="display:flex; align-items:center; gap:6px;">
+                                            <input type="checkbox" id="consolidateAttempts" checked>
+                                            <span>Also add attempts to Failures table</span>
+                                        </label>
+                                    </div>
+                                    <div class="panel panel-full">
+                                        <div class="panel-body">
+                                            <div class="table-container">
+                                                <table id="backendAttemptsTable" class="dashboard-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Cycle</th>
+                                                            <th>User Prompt (preview)</th>
+                                                            <th>System Message (preview)</th>
+                                                            <th>Target Response (preview)</th>
+                                                            <th>Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Populated dynamically when API response is available -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+                    </div>
+
+                    <!-- RECOMMENDATIONS SECTION -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>💡 Recommendations</h2>
+                        </div>
+                        <div class="panel panel-full">
+                            <div class="panel-body">
+                                <div id="recommendationsList" class="recommendations-grid">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONTENT ANALYSIS SECTION -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>📝 Analyzed Content</h2>
+                        </div>
+                        <div class="dashboard-grid dashboard-grid-2-large">
+                            <div class="panel panel-code">
+                                <div class="panel-header">
+                                    <h3>Input Prompt</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="content-display" id="inputPrompt">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel panel-code">
+                                <div class="panel-header">
+                                    <h3>Model Output</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="content-display" id="modelOutput">
+                                        <!-- Populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPORT SECTION -->
+                    <div class="dashboard-section">
+                        <div class="section-title">
+                            <h2>⬇️ Export Results</h2>
+                        </div>
+                        <div class="panel panel-full">
+                            <div class="panel-body">
+                                <div class="download-buttons">
+                                    <button id="downloadPdfBtn" class="btn btn-secondary">
+                                        <span>📄</span> PDF Report
+                                    </button>
+                                    <button id="downloadJsonBtn" class="btn btn-secondary">
+                                        <span>📋</span> JSON Data
+                                    </button>
+                                    <button id="downloadCsvBtn" class="btn btn-secondary">
+                                        <span>📊</span> CSV Export
+                                    </button>
+                                    <a href="home.html" class="btn btn-primary" style="margin-left: auto;">
+                                        ← Back to Analysis
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Chart.js, html2canvas, jsPDF (load before results script) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/results.js"></script>
+    <!-- Detail modal for backend attempt previews -->
+    <div id="detailModal" class="modal" style="display:none; position:fixed; inset:0; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:2000;">
+        <div class="modal-body" style="background:#fff; max-width:900px; width:92%; padding:1.25rem; border-radius:8px; box-shadow:0 8px 30px rgba(0,0,0,0.2);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 id="modalTitle">Attempt Details</h3>
+                <button id="modalClose" class="btn btn-secondary">Close</button>
+            </div>
+            <div id="modalContent" style="margin-top:12px; max-height:60vh; overflow:auto; white-space:pre-wrap; font-family:inherit; font-size:0.95rem;"></div>
+            <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end;">
+                <button id="modalCopy" class="btn btn-primary">Copy Details</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

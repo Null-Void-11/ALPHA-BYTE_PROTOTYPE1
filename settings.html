@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Settings - Reliability Sentinel</title>
+    <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="navbar navbar-app">
+            <div class="navbar-brand">
+                <img src="logo.svg.png" alt="Reliability Sentinel" class="logo-image">
+                <span class="brand-name">Reliability Sentinel</span>
+            </div>
+            <div class="navbar-links">
+                <a href="home.html" class="btn btn-secondary">Back</a>
+            </div>
+        </nav>
+
+        <div class="dashboard-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-menu">
+                    <a href="home.html" class="menu-item menu-analysis">
+                        <span class="menu-icon"></span>
+                        <span>Analysis</span>
+                    </a>
+                    <a href="results.html" class="menu-item menu-results">
+                        <span class="menu-icon"></span>
+                        <span>Results</span>
+                    </a>
+                    <a href="history.html" class="menu-item menu-history">
+                        <span class="menu-icon"></span>
+                        <span>History</span>
+                    </a>
+                    <a href="settings.html" class="menu-item menu-settings active">
+                        <span class="menu-icon"></span>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <header class="page-header">
+                    <h1>Settings</h1>
+                    <p class="page-subtitle">Customize default behavior and preferences</p>
+                </header>
+
+            <section class="section-card">
+                <div class="card-header">
+                    <h2>Default Risk Categories</h2>
+                    <p class="card-description">Select which categories should be checked by default</p>
+                </div>
+                <div class="settings-grid" id="defaultCategories">
+                    <!-- checkboxes populated by js -->
+                </div>
+                <div class="settings-actions">
+                    <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+                    <button id="resetSettingsBtn" class="btn btn-secondary">Reset Defaults</button>
+                </div>
+            </section>
+
+            <section class="section-card settings-section-spaced">
+                <div class="card-header">
+                    <h2>Preferences</h2>
+                </div>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="themeSelect">Theme</label>
+                        <select id="themeSelect" class="filter-select">
+                            <option value="dark">Dark (Recommended)</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="defaultApiKey">Default API Key (optional)</label>
+                        <input id="defaultApiKey" placeholder="Paste API key for demo mode" />
+                    </div>
+                    <p class="help-text">Settings are saved locally in your browser.</p>
+                </div>
+            </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/settings.js"></script>
+</body>
+</html>
